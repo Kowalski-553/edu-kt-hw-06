@@ -133,7 +133,7 @@ class QuizFragment : Fragment() {
 
         val total: Int = sessionViewModel.total
         binding.textViewIntroDescription.text = if (total > 0) {
-            getString(R.string.quiz_intro_description, total)
+            getString(R.string.quiz_intro_description, total, sessionViewModel.maxScore)
         } else {
             getString(R.string.quiz_empty)
         }
@@ -151,6 +151,11 @@ class QuizFragment : Fragment() {
         binding.progressIndicator.max = total
         binding.progressIndicator.setProgressCompat(position, true)
         binding.textViewQuestion.text = question.text
+        // баллы за правильный ответ показываем прямо на карточке вопроса
+        binding.textViewPoints.text = getString(
+            R.string.quiz_question_points,
+            resources.getQuantityString(R.plurals.quiz_points, question.points, question.points)
+        )
 
         // на последнем вопросе кнопка говорит, что дальше не следующий вопрос, а итог
         binding.buttonNext.setText(
@@ -204,11 +209,12 @@ class QuizFragment : Fragment() {
             return
         }
 
-        // ответили на последний вопрос: сохраняем попытку в базу и показываем итог
+        // ответили на последний вопрос: сохраняем попытку в базу и показываем итог.
+        // в total пишем максимум баллов, чтобы история показывала набранные баллы из 20
         val result: QuizResult = repository.saveResult(
             login = authPreferences.getLogin().orEmpty(),
             score = sessionViewModel.score,
-            total = sessionViewModel.total
+            total = sessionViewModel.maxScore
         )
         sessionViewModel.finish(result)
         renderFinished()

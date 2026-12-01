@@ -77,10 +77,12 @@ class ResultFragment : Fragment() {
     private fun render() {
         val result: QuizResult? = sessionViewModel.lastResult
         binding.textViewScore.isVisible = result != null
+        binding.textViewVerdict.isVisible = result != null
         binding.textViewNoResult.isVisible = result == null
         if (result != null) {
             binding.textViewScore.text =
                 getString(R.string.result_score, result.score, result.total)
+            binding.textViewVerdict.setText(verdictResId(result.score))
         }
         renderHistory()
     }
@@ -113,8 +115,18 @@ class ResultFragment : Fragment() {
         }
     }
 
+    private fun verdictResId(score: Int): Int = when {
+        score >= EXCELLENT_SCORE -> R.string.result_verdict_excellent
+        score >= PASSED_SCORE -> R.string.result_verdict_passed
+        else -> R.string.result_verdict_failed
+    }
+
     private companion object {
         const val HISTORY_ROW_TEXT_SIZE_SP = 16f
+
+        const val PASSED_SCORE = 10
+
+        const val EXCELLENT_SCORE = 19
     }
 }
 

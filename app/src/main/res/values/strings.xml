@@ -28,8 +28,15 @@
     <!-- экран теста -->
     <string name="quiz_start">Начать тест</string>
     <string name="quiz_intro_title">Тест по Kotlin</string>
-    <string name="quiz_intro_description">Вопросов в тесте: %1$d. В каждом — один правильный вариант ответа.</string>
+    <string name="quiz_intro_description">Вопросов в тесте: %1$d. Всего можно набрать %2$d баллов. В каждом вопросе — один правильный вариант ответа.</string>
     <string name="quiz_counter">Вопрос %1$d из %2$d</string>
+    <string name="quiz_question_points">За правильный ответ: %1$s</string>
+    <plurals name="quiz_points">
+        <item quantity="one">%d балл</item>
+        <item quantity="few">%d балла</item>
+        <item quantity="many">%d баллов</item>
+        <item quantity="other">%d балла</item>
+    </plurals>
     <string name="quiz_next">Далее</string>
     <string name="quiz_finish">Завершить</string>
     <string name="quiz_finished">Тест завершён! Результат сохранён</string>
@@ -38,7 +45,10 @@
     <string name="quiz_empty">Вопросы не найдены</string>
 
     <!-- экран результата -->
-    <string name="result_score">Ваш результат: %1$d из %2$d</string>
+    <string name="result_score">Ваш результат: %1$d из %2$d баллов</string>
+    <string name="result_verdict_failed">Не сдал</string>
+    <string name="result_verdict_passed">Сдал</string>
+    <string name="result_verdict_excellent">Отлично!</string>
     <string name="result_empty">Закончите тест, чтобы увидеть результат</string>
     <string name="result_history_show">История</string>
     <string name="result_history_hide">Скрыть историю</string>

@@ -20,6 +20,16 @@
             android:textStyle="bold"
             android:visibility="gone" />
 
+        <!-- вердикт считаем по баллам и показываем только здесь -->
+        <TextView
+            android:id="@+id/textViewVerdict"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
         <!-- подскзка, пока тест не пройден -->
         <TextView
             android:id="@+id/textViewNoResult"

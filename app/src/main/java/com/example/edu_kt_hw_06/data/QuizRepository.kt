@@ -78,12 +78,14 @@ class QuizRepository(context: Context) {
             .use { cursor ->
                 val idIndex = cursor.getColumnIndexOrThrow(AppDbHelper.COLUMN_ID)
                 val textIndex = cursor.getColumnIndexOrThrow(AppDbHelper.COLUMN_TEXT)
+                val pointsIndex = cursor.getColumnIndexOrThrow(AppDbHelper.COLUMN_POINTS)
                 while (cursor.moveToNext()) {
                     val questionId = cursor.getLong(idIndex)
                     questions.add(
                         Question(
                             id = questionId,
                             text = cursor.getString(textIndex),
+                            points = cursor.getInt(pointsIndex),
                             answers = answersByQuestionId[questionId].orEmpty()
                         )
                     )

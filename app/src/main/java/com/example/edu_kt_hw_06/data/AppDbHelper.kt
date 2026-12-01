@@ -28,6 +28,7 @@ class AppDbHelper(context: Context) :
      * миграции без пересоздания таблиц, иначе потеряются результаты тестов.
      * первая миграция - добавляем роли пользователей и таблицу книг.
      * вторая миграция - каталог книг заменён учебниками по программированию.
+     * третья миграция - у вопросов появляются баллы за правильный ответ.
      */
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) {
@@ -43,6 +44,14 @@ class AppDbHelper(context: Context) :
             val placeholders: String = OLD_SEED_TITLES.joinToString(", ") { "?" }
             db.delete(TABLE_BOOKS, "$COLUMN_TITLE IN ($placeholders)", OLD_SEED_TITLES)
             insertSeedBooks(db)
+        }
+        if (oldVersion < 4) {
+            // добавляем колонку со значением по умолчанию, затем проставляем баллы из сида
+            db.execSQL(
+                "ALTER TABLE $TABLE_QUESTIONS ADD COLUMN $COLUMN_POINTS " +
+                    "INTEGER NOT NULL DEFAULT $DEFAULT_POINTS"
+            )
+            fillQuestionPoints(db)
         }
     }
 
@@ -63,7 +72,10 @@ class AppDbHelper(context: Context) :
 
     private fun insertSeedQuestions(db: SQLiteDatabase) {
         QuizSeed.questions.forEach { question ->
-            val questionValues = ContentValues().apply { put(COLUMN_TEXT, question.text) }
+            val questionValues = ContentValues().apply {
+                put(COLUMN_TEXT, question.text)
+                put(COLUMN_POINTS, question.points)
+            }
             val questionId = db.insert(TABLE_QUESTIONS, null, questionValues)
             question.answers.forEach { answer ->
                 val answerValues = ContentValues().apply {
@@ -73,6 +85,14 @@ class AppDbHelper(context: Context) :
                 }
                 db.insert(TABLE_ANSWERS, null, answerValues)
             }
+        }
+    }
+
+    /** миграция v3 -> v4: проставляем баллы вопросам, которые уже лежат в базе, по их тексту из сида */
+    private fun fillQuestionPoints(db: SQLiteDatabase) {
+        QuizSeed.questions.forEach { question ->
+            val values = ContentValues().apply { put(COLUMN_POINTS, question.points) }
+            db.update(TABLE_QUESTIONS, values, "$COLUMN_TEXT = ?", arrayOf(question.text))
         }
     }
 
@@ -92,9 +112,12 @@ class AppDbHelper(context: Context) :
 
     companion object {
         private const val DATABASE_NAME = "quiz.db"
-        private const val DATABASE_VERSION = 3
+        private const val DATABASE_VERSION = 4
 
         private const val ACTIVE_VALUE = 1
+
+        /** значение баллов для миграции: сначала колонка получает его, потом проставляем реальные */
+        private const val DEFAULT_POINTS = 1
 
         /** названия книг из сида после первой миграции (художественная литература). После второй миграции удаляем */
         private val OLD_SEED_TITLES = arrayOf(
@@ -117,6 +140,7 @@ class AppDbHelper(context: Context) :
         const val COLUMN_PASSWORD = "password"
         const val COLUMN_ROLE = "role"
         const val COLUMN_TEXT = "text"
+        const val COLUMN_POINTS = "points"
         const val COLUMN_QUESTION_ID = "question_id"
         const val COLUMN_IS_CORRECT = "is_correct"
         const val COLUMN_SCORE = "score"
@@ -142,7 +166,8 @@ class AppDbHelper(context: Context) :
         private val CREATE_QUESTIONS = """
             CREATE TABLE $TABLE_QUESTIONS (
                 $COLUMN_ID INTEGER PRIMARY KEY AUTOINCREMENT,
-                $COLUMN_TEXT TEXT NOT NULL
+                $COLUMN_TEXT TEXT NOT NULL,
+                $COLUMN_POINTS INTEGER NOT NULL DEFAULT $DEFAULT_POINTS
             )
         """
 

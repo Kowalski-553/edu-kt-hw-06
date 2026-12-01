@@ -78,6 +78,15 @@
                 android:layout_marginTop="24dp"
                 android:textSize="20sp" />
 
+            <TextView
+                android:id="@+id/textViewPoints"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textColor="?attr/colorPrimary"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
             <!-- варианты ответа -->
             <RadioGroup
                 android:id="@+id/radioGroupAnswers"
