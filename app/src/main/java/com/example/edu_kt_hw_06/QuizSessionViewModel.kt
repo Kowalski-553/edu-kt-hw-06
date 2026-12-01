@@ -38,6 +38,9 @@ class QuizSessionViewModel : ViewModel() {
 
     val total: Int get() = questions.size
 
+    /** максимум баллов за тест, сумма баллов всех вопросов*/
+    val maxScore: Int get() = questions.sumOf { it.points }
+
     val currentQuestion: Question? get() = questions.getOrNull(questionIndex)
 
     val selectedAnswer: Answer? get() = currentQuestion?.answers?.getOrNull(selectedAnswerIndex)
@@ -53,9 +56,11 @@ class QuizSessionViewModel : ViewModel() {
     }
 
     fun answerCurrentQuestion(): Boolean {
-        val answer = selectedAnswer ?: return false
+        val question: Question = currentQuestion ?: return false
+        val answer: Answer = selectedAnswer ?: return false
         if (answer.isCorrect) {
-            score++
+            // за правильный ответ начисляем баллы вопроса, а не единицу
+            score += question.points
         }
         questionIndex++
         selectedAnswerIndex = NO_ANSWER

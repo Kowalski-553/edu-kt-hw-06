@@ -10,5 +10,7 @@ data class Answer(
 data class Question(
     val id: Long,
     val text: String,
+    /** сколько баллов даёт правильный ответ */
+    val points: Int,
     val answers: List<Answer>
 )
